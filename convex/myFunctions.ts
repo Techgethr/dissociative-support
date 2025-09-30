@@ -120,3 +120,83 @@ export const myAction = action({
     });
   },
 });
+
+// Contacts: list user's contacts
+export const listContacts = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return [];
+    const docs = await ctx.db
+      .query('contacts')
+      .withIndex('by_user', (q) => q.eq('userId', identity.subject))
+      .order('desc')
+      .take(100);
+    return docs.map((d) => ({ id: d._id, name: d.name, email: d.email, createdAt: d._creationTime }));
+  },
+});
+
+// Contacts: add a contact
+export const addContact = mutation({
+  args: {
+    name: v.string(),
+    email: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error('Not authenticated');
+
+    const name = args.name.trim();
+    const email = args.email.trim();
+    if (!name) throw new Error('Name is required');
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Valid email is required');
+
+    await ctx.db.insert('contacts', {
+      userId: identity.subject,
+      name,
+      email,
+    });
+  },
+});
+
+// Contacts: update a contact (name/email), only owner can update
+export const updateContact = mutation({
+  args: {
+    id: v.id('contacts'),
+    name: v.optional(v.string()),
+    email: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error('Not authenticated');
+
+    const existing = await ctx.db.get(args.id);
+    if (!existing || existing.userId !== identity.subject) throw new Error('Not found');
+
+    const patch: { name?: string; email?: string } = {};
+    if (args.name !== undefined) {
+      const n = args.name.trim();
+      if (!n) throw new Error('Name is required');
+      patch.name = n;
+    }
+    if (args.email !== undefined) {
+      const e = args.email.trim();
+      if (!e || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new Error('Valid email is required');
+      patch.email = e;
+    }
+    if (Object.keys(patch).length === 0) return;
+    await ctx.db.patch(args.id, patch);
+  },
+});
+
+// Contacts: delete a contact, only owner can delete
+export const deleteContact = mutation({
+  args: { id: v.id('contacts') },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error('Not authenticated');
+    const existing = await ctx.db.get(args.id);
+    if (!existing || existing.userId !== identity.subject) throw new Error('Not found');
+    await ctx.db.delete(args.id);
+  },
+});

@@ -14,4 +14,9 @@ export default defineSchema({
     mood: v.number(),
     note: v.string(),
   }).index('by_user', ['userId']),
+  contacts: defineTable({
+    userId: v.string(),
+    name: v.string(),
+    email: v.string(),
+  }).index('by_user', ['userId']),
 });

@@ -31,6 +31,7 @@ export default function Sidebar() {
         <NavLink href="/numbers" label="Numbers" />
         <NavLink href="/journal" label="Journal" />
         <NavLink href="/chat" label="Chat" />
+        <NavLink href="/contacts" label="Contacts" />
       </nav>
       <div className="mt-auto flex flex-col gap-2">
         <ThemeToggle />
