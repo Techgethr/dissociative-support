@@ -40,9 +40,28 @@ function ChatUI() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: next }),
       });
-      const data = await res.json();
-      const reply = String(data?.content ?? '');
-      setMessages((prev) => [...prev, { role: 'assistant', content: reply }]);
+      if (!res.ok || !res.body) {
+        throw new Error('Failed');
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let reply = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value);
+        reply += chunk;
+        setMessages((prev) => {
+          const copy = [...prev];
+          // if last is assistant, append; else push
+          if (copy.length > 0 && copy[copy.length - 1].role === 'assistant') {
+            copy[copy.length - 1] = { role: 'assistant', content: reply };
+          } else {
+            copy.push({ role: 'assistant', content: reply });
+          }
+          return copy;
+        });
+      }
     } catch (e) {
       setMessages((prev) => [
         ...prev,
