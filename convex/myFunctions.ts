@@ -49,6 +49,50 @@ export const addNumber = mutation({
   },
 });
 
+// Journal: list entries for the authenticated user (most recent first)
+export const listJournalEntries = query({
+  args: {
+    count: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      return [];
+    }
+
+    const docs = await ctx.db
+      .query('journals')
+      .withIndex('by_user', (q) => q.eq('userId', identity.subject))
+      .order('desc')
+      .take(args.count ?? 50);
+
+    return docs.map((d) => ({ id: d._id, mood: d.mood, note: d.note, createdAt: d._creationTime }));
+  },
+});
+
+// Journal: add entry (requires auth). mood 1-10, note text
+export const addJournalEntry = mutation({
+  args: {
+    mood: v.number(),
+    note: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error('Not authenticated');
+    }
+
+    const normalizedMood = Math.max(1, Math.min(10, Math.round(args.mood)));
+    const trimmedNote = args.note.trim();
+
+    await ctx.db.insert('journals', {
+      userId: identity.subject,
+      mood: normalizedMood,
+      note: trimmedNote,
+    });
+  },
+});
+
 // You can fetch data from and send data to third-party APIs via an action:
 export const myAction = action({
   // Validators for arguments.

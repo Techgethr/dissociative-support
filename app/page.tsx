@@ -1,6 +1,7 @@
 'use client';
 
 import { Authenticated, Unauthenticated, useMutation, useQuery } from 'convex/react';
+import React, { useState } from 'react';
 import { api } from '../convex/_generated/api';
 import Link from 'next/link';
 import { useAuth } from '@workos-inc/authkit-nextjs/components';
@@ -42,12 +43,72 @@ function SignInForm() {
   );
 }
 
+function JournalForm({ onSubmit }: { onSubmit: (mood: number, note: string) => Promise<void> }) {
+  const [mood, setMood] = useState<number>(5);
+  const [note, setNote] = useState<string>('');
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setError(null);
+        const m = Math.max(1, Math.min(10, Math.round(mood)));
+        if (!note.trim()) {
+          setError('Please enter how you feel.');
+          return;
+        }
+        setSubmitting(true);
+        try {
+          await onSubmit(m, note.trim());
+          setNote('');
+          setMood(5);
+        } catch (err) {
+          setError('Failed to save entry. Please try again.');
+        } finally {
+          setSubmitting(false);
+        }
+      }}
+    >
+      <label className="text-sm font-medium">Mood (1-10)</label>
+      <input
+        type="number"
+        min={1}
+        max={10}
+        value={mood}
+        onChange={(e) => setMood(Number(e.target.value))}
+        className="px-2 py-1 rounded border border-slate-300 bg-white text-black"
+      />
+      <label className="text-sm font-medium">How do you feel?</label>
+      <textarea
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        rows={3}
+        className="px-2 py-1 rounded border border-slate-300 bg-white text-black"
+        placeholder="Write anything you'd like to share..."
+      />
+      {error && <div className="text-red-600 text-sm">{error}</div>}
+      <button
+        type="submit"
+        disabled={submitting}
+        className="bg-foreground text-background text-sm px-3 py-2 rounded-md self-start disabled:opacity-60"
+      >
+        {submitting ? 'Saving...' : 'Save entry'}
+      </button>
+    </form>
+  );
+}
+
 function Content() {
   const { viewer, numbers } =
     useQuery(api.myFunctions.listNumbers, {
       count: 10,
     }) ?? {};
   const addNumber = useMutation(api.myFunctions.addNumber);
+  const journalEntries = useQuery(api.myFunctions.listJournalEntries, { count: 20 }) ?? [];
+  const addJournal = useMutation(api.myFunctions.addJournalEntry);
 
   if (viewer === undefined || numbers === undefined) {
     return <div className="mx-auto"></div>;
@@ -71,6 +132,30 @@ function Content() {
         </button>
       </p>
       <p>Numbers: {numbers?.length === 0 ? 'Click the button!' : (numbers?.join(', ') ?? '...')}</p>
+
+      <div className="flex flex-col gap-2 bg-slate-200 dark:bg-slate-800 p-4 rounded-md">
+        <h2 className="text-lg font-bold">Daily Journal</h2>
+        <JournalForm
+          onSubmit={async (mood: number, note: string) => {
+            await addJournal({ mood, note });
+          }}
+        />
+        <div className="flex flex-col gap-2">
+          {journalEntries.length === 0 ? (
+            <span className="text-sm">No entries yet.</span>
+          ) : (
+            journalEntries.map((e: any) => (
+              <div key={String(e.id)} className="bg-white dark:bg-slate-900 rounded p-3">
+                <div className="text-sm">Mood: {e.mood} / 10</div>
+                <div className="text-sm whitespace-pre-wrap">{e.note}</div>
+                <div className="text-xs opacity-70">
+                  {new Date(e.createdAt).toLocaleString()}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
       <p>
         Edit{' '}
         <code className="text-sm font-bold font-mono bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded-md">

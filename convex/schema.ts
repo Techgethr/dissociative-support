@@ -9,4 +9,9 @@ export default defineSchema({
   numbers: defineTable({
     value: v.number(),
   }),
+  journals: defineTable({
+    userId: v.string(),
+    mood: v.number(),
+    note: v.string(),
+  }).index('by_user', ['userId']),
 });
