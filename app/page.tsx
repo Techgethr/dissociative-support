@@ -5,17 +5,21 @@ import React from 'react';
 import { useQuery } from 'convex/react';
 import { api } from '../convex/_generated/api';
 import Link from 'next/link';
+import Sidebar from '../components/Sidebar';
 
 export default function Landing() {
   return (
-    <>
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
       <Authenticated>
-        <AuthenticatedDashboard />
+        <div className="flex h-screen">
+          <Sidebar />
+          <AuthenticatedDashboard />
+        </div>
       </Authenticated>
       <Unauthenticated>
         <UnauthenticatedLanding />
       </Unauthenticated>
-    </>
+    </div>
   );
 }
 
@@ -25,22 +29,22 @@ function AuthenticatedDashboard() {
 
   // Calcular métricas básicas
   const totalEntries = journalEntries?.length ?? 0;
-  const thisWeekEntries = journalEntries?.filter(entry => {
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 7);
+  const thisWeekEntries = journalEntries?.filter((entry: any) => {
     const entryDate = new Date(entry.createdAt);
-    const weekAgo = new Date();
-    weekAgo.setDate(weekAgo.getDate() - 7);
     return entryDate >= weekAgo;
   }).length ?? 0;
 
   const avgMood = journalEntries && journalEntries.length > 0
-    ? Math.round(journalEntries.reduce((sum, entry) => sum + entry.mood, 0) / journalEntries.length)
+    ? Math.round(journalEntries.reduce((sum: number, entry: any) => sum + entry.mood, 0) / journalEntries.length)
     : 0;
 
   return (
-    <main className="p-8 flex flex-col gap-8 max-w-6xl mx-auto">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-2">Welcome back to Dissociative Support</h1>
-        <p className="text-lg opacity-80">Your personal space for wellbeing tracking and support</p>
+    <main className="flex-1 p-4 md:p-8 flex flex-col gap-6 max-w-none lg:max-w-5xl xl:max-w-6xl mx-auto overflow-y-auto">
+      <div className="text-center md:text-left">
+        <h1 className="text-2xl md:text-3xl font-bold">Welcome back to Dissociative Support</h1>
+        <p className="text-sm md:text-base opacity-80 mt-1">Your personal space for wellbeing tracking and support</p>
       </div>
 
       {/* Métricas básicas */}
@@ -76,20 +80,6 @@ function AuthenticatedDashboard() {
         />
 
         <FeatureSection
-          title="🎯 Mindfulness Tools"
-          description="Simple exercises and tools to help you stay grounded and present in the moment."
-          benefits={[
-            "Grounding techniques",
-            "Breathing exercises",
-            "Focus training",
-            "Stress reduction"
-          ]}
-          buttonText="Practice Mindfulness"
-          buttonHref="/grounding"
-          color="green"
-        />
-
-        <FeatureSection
           title="💬 Support Chat"
           description="Connect with supportive conversations and resources when you need them most."
           benefits={[
@@ -115,6 +105,62 @@ function AuthenticatedDashboard() {
           buttonText="Manage Contacts"
           buttonHref="/contacts"
           color="red"
+        />
+
+        <FeatureSection
+          title="🗻 Grounding Techniques"
+          description="Learn 5-4-3-2-1 and other techniques to help you stay present during difficult moments."
+          benefits={[
+            "5-4-3-2-1 grounding method",
+            "Physical grounding exercises",
+            "Mental grounding techniques",
+            "Quick anxiety reduction"
+          ]}
+          buttonText="Practice Grounding"
+          buttonHref="/grounding"
+          color="green"
+        />
+
+        <FeatureSection
+          title="🫁 Breathing Exercises"
+          description="Guided breathing techniques including box breathing and 4-7-8 method for stress reduction."
+          benefits={[
+            "Interactive breathing guide",
+            "Box breathing (4-4-4-4)",
+            "4-7-8 breathing technique",
+            "Diaphragmatic breathing"
+          ]}
+          buttonText="Start Breathing"
+          buttonHref="/breathing"
+          color="blue"
+        />
+
+        <FeatureSection
+          title="🎯 Focus Training"
+          description="Build concentration skills with mindful observation and meditation practices."
+          benefits={[
+            "Mindful observation exercises",
+            "Breath counting meditation",
+            "Body scan techniques",
+            "Single-pointed concentration"
+          ]}
+          buttonText="Train Focus"
+          buttonHref="/focus"
+          color="purple"
+        />
+
+        <FeatureSection
+          title="🧘 Stress Reduction"
+          description="Comprehensive stress management with progressive muscle relaxation and cognitive techniques."
+          benefits={[
+            "Progressive muscle relaxation",
+            "Visualization techniques",
+            "Cognitive reframing",
+            "Autogenic training"
+          ]}
+          buttonText="Reduce Stress"
+          buttonHref="/stress"
+          color="yellow"
         />
       </div>
 

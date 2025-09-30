@@ -1,9 +1,21 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import { Authenticated } from 'convex/react';
+import Sidebar from '../../components/Sidebar';
 
 export default function StressPage() {
+  return (
+    <Authenticated>
+      <div className="flex h-screen">
+        <Sidebar />
+        <StressContent />
+      </div>
+    </Authenticated>
+  );
+}
+
+function StressContent() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   const techniques = [
@@ -47,48 +59,6 @@ export default function StressPage() {
         'End with one thing you appreciate about yourself'
       ],
       duration: '5 minutes'
-    },
-    {
-      id: 4,
-      title: 'Autogenic Training',
-      category: 'physical',
-      description: 'Use self-suggestion to create physical sensations of warmth and heaviness.',
-      instructions: [
-        'Sit or lie comfortably with eyes closed',
-        'Repeat mentally: "My arms are heavy and warm"',
-        'Feel the heaviness and warmth spreading',
-        'Move through: arms, legs, abdomen, forehead, chest',
-        'Practice for 10-15 minutes daily'
-      ],
-      duration: '10-15 minutes'
-    },
-    {
-      id: 5,
-      title: 'Cognitive Reframing',
-      category: 'mental',
-      description: 'Change how you interpret stressful situations to reduce their impact.',
-      instructions: [
-        'Identify the stressful thought',
-        'Ask: "Is this thought 100% true?"',
-        'Consider alternative perspectives',
-        'Ask: "What would I tell a friend in this situation?"',
-        'Replace with a more balanced thought'
-      ],
-      duration: '5-10 minutes'
-    },
-    {
-      id: 6,
-      title: 'Mindful Movement',
-      category: 'physical',
-      description: 'Gentle movement practices that combine awareness with physical activity.',
-      instructions: [
-        'Practice walking meditation - walk slowly, focus on each step',
-        'Try gentle yoga poses with breath awareness',
-        'Do simple stretching while noticing body sensations',
-        'Move in ways that feel nourishing, not challenging',
-        'Focus on how movement feels rather than achieving poses'
-      ],
-      duration: '10-20 minutes'
     }
   ];
 
@@ -104,7 +74,7 @@ export default function StressPage() {
     : techniques.filter(technique => technique.category === selectedCategory);
 
   return (
-    <main className="p-8 flex flex-col gap-8 max-w-6xl mx-auto">
+    <main className="flex-1 p-4 md:p-8 flex flex-col gap-8 max-w-none lg:max-w-5xl xl:max-w-6xl mx-auto overflow-y-auto">
       <div className="text-center">
         <h1 className="text-3xl font-bold mb-2">🧘 Stress Reduction</h1>
         <p className="text-lg opacity-80">
@@ -112,7 +82,6 @@ export default function StressPage() {
         </p>
       </div>
 
-      {/* Category Filter */}
       <div className="flex flex-wrap gap-2 justify-center">
         {categories.map(category => (
           <button
@@ -129,7 +98,6 @@ export default function StressPage() {
         ))}
       </div>
 
-      {/* Techniques Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredTechniques.map((technique) => (
           <div key={technique.id} className="bg-slate-100 dark:bg-slate-800 p-6 rounded-lg">
@@ -159,50 +127,6 @@ export default function StressPage() {
             </details>
           </div>
         ))}
-      </div>
-
-      {/* Additional Resources */}
-      <div className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 p-8 rounded-lg">
-        <h2 className="text-2xl font-semibold mb-6 text-center">Additional Stress Management Tips</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="text-center">
-            <div className="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-3">
-              <span className="text-2xl">🌱</span>
-            </div>
-            <h3 className="font-semibold mb-2">Nature Connection</h3>
-            <p className="text-sm opacity-80">Spend time in nature, even if just looking at plants or trees</p>
-          </div>
-          <div className="text-center">
-            <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mx-auto mb-3">
-              <span className="text-2xl">🎵</span>
-            </div>
-            <h3 className="font-semibold mb-2">Music Therapy</h3>
-            <p className="text-sm opacity-80">Listen to calming music or nature sounds</p>
-          </div>
-          <div className="text-center">
-            <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mx-auto mb-3">
-              <span className="text-2xl">✍️</span>
-            </div>
-            <h3 className="font-semibold mb-2">Journaling</h3>
-            <p className="text-sm opacity-80">Write down your thoughts and feelings to process them</p>
-          </div>
-          <div className="text-center">
-            <div className="w-16 h-16 bg-yellow-100 dark:bg-yellow-900 rounded-full flex items-center justify-center mx-auto mb-3">
-              <span className="text-2xl">🤝</span>
-            </div>
-            <h3 className="font-semibold mb-2">Social Support</h3>
-            <p className="text-sm opacity-80">Talk to trusted friends or family members</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="text-center">
-        <Link
-          href="/journal"
-          className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-md inline-block transition-colors"
-        >
-          Reflect on Your Experience
-        </Link>
       </div>
     </main>
   );

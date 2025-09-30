@@ -1,9 +1,21 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { Authenticated } from 'convex/react';
+import Sidebar from '../../components/Sidebar';
 
 export default function FocusPage() {
+  return (
+    <Authenticated>
+      <div className="flex h-screen">
+        <Sidebar />
+        <FocusContent />
+      </div>
+    </Authenticated>
+  );
+}
+
+function FocusContent() {
   const [currentExercise, setCurrentExercise] = useState<number | null>(null);
   const [isTimerActive, setIsTimerActive] = useState(false);
   const [timeLeft, setTimeLeft] = useState(0);
@@ -47,32 +59,6 @@ export default function FocusPage() {
         'If you lose count, simply start again',
         'Focus only on the counting and your breath'
       ]
-    },
-    {
-      id: 3,
-      title: 'Body Scan Meditation',
-      description: 'Systematically focus attention on different parts of your body.',
-      duration: '15 minutes',
-      instructions: [
-        'Lie down or sit comfortably',
-        'Start at your toes and work upward',
-        'Focus attention on each body part',
-        'Notice any sensations without judgment',
-        'Move slowly and methodically'
-      ]
-    },
-    {
-      id: 4,
-      title: 'Single-Pointed Concentration',
-      description: 'Maintain focus on a single point or sound.',
-      duration: '8 minutes',
-      instructions: [
-        'Choose a focal point (candle flame, sound, etc.)',
-        'Keep your attention fixed on this point',
-        'When attention wanders, return gently',
-        'Practice accepting distractions without frustration',
-        'Build your concentration muscle gradually'
-      ]
     }
   ];
 
@@ -82,7 +68,7 @@ export default function FocusPage() {
   };
 
   return (
-    <main className="p-8 flex flex-col gap-8 max-w-4xl mx-auto">
+    <main className="flex-1 p-4 md:p-8 flex flex-col gap-8 max-w-none lg:max-w-5xl xl:max-w-6xl mx-auto overflow-y-auto">
       <div className="text-center">
         <h1 className="text-3xl font-bold mb-2">🎯 Focus Training</h1>
         <p className="text-lg opacity-80">
@@ -164,50 +150,7 @@ export default function FocusPage() {
               </div>
             )}
           </div>
-
-          <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-lg">
-            <h3 className="text-lg font-semibold mb-4">🧠 Focus Benefits</h3>
-            <div className="space-y-3 text-sm">
-              <div className="flex items-start gap-2">
-                <span className="text-purple-500 mt-1">✦</span>
-                <div>
-                  <strong>Improved Concentration</strong>
-                  <p className="opacity-80">Better ability to maintain attention on tasks</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="text-purple-500 mt-1">✦</span>
-                <div>
-                  <strong>Enhanced Memory</strong>
-                  <p className="opacity-80">Better retention and recall of information</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="text-purple-500 mt-1">✦</span>
-                <div>
-                  <strong>Stress Reduction</strong>
-                  <p className="opacity-80">Calmer mind leads to better focus</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="text-purple-500 mt-1">✦</span>
-                <div>
-                  <strong>Better Decision Making</strong>
-                  <p className="opacity-80">Clearer thinking and problem-solving</p>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
-      </div>
-
-      <div className="text-center">
-        <Link
-          href="/journal"
-          className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-md inline-block transition-colors"
-        >
-          Track Your Progress
-        </Link>
       </div>
     </main>
   );

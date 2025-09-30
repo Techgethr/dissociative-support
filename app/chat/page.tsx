@@ -2,24 +2,20 @@
 
 import React, { useMemo, useRef, useState } from 'react';
 import { Authenticated } from 'convex/react';
-
-type ChatMessage = { role: 'user' | 'assistant'; content: string };
+import Sidebar from '../../components/Sidebar';
 
 export default function ChatPage() {
   return (
-    <main className="p-8 flex flex-col gap-4 max-w-2xl">
-      <h1 className="text-3xl font-bold">Chat</h1>
-      <Authenticated>
-        <ChatUI />
-      </Authenticated>
-      <div className="text-sm opacity-70">
-        Conversations are not stored. If you refresh, messages will be lost.
+    <Authenticated>
+      <div className="flex h-screen">
+        <Sidebar />
+        <ChatContent />
       </div>
-    </main>
+    </Authenticated>
   );
 }
 
-function ChatUI() {
+function ChatContent() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -53,7 +49,6 @@ function ChatUI() {
         reply += chunk;
         setMessages((prev) => {
           const copy = [...prev];
-          // if last is assistant, append; else push
           if (copy.length > 0 && copy[copy.length - 1].role === 'assistant') {
             copy[copy.length - 1] = { role: 'assistant', content: reply };
           } else {
@@ -74,50 +69,83 @@ function ChatUI() {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 bg-slate-200 dark:bg-slate-800 p-4 rounded-md min-h-48">
-        {messages.length === 0 && (
-          <div className="text-sm opacity-70">Say hello to start a conversation.</div>
-        )}
-        {messages.map((m, i) => (
-          <div key={i} className={m.role === 'user' ? 'text-right' : 'text-left'}>
-            <div
-              className={`inline-block px-3 py-2 rounded-md text-sm ${
-                m.role === 'user'
-                  ? 'bg-foreground text-background'
-                  : 'bg-white dark:bg-slate-900'
-              }`}
-            >
-              {m.content}
-            </div>
-          </div>
-        ))}
-        {loading && <div className="text-xs opacity-70">Assistant is typing…</div>}
-        <div ref={scrollRef} />
+    <main className="flex-1 p-4 md:p-8 flex flex-col gap-6 h-[calc(100vh-8rem)] max-w-none lg:max-w-6xl mx-auto">
+      <div className="text-center md:text-left">
+        <h1 className="text-2xl md:text-3xl font-bold">Chat Support</h1>
+        <p className="text-sm md:text-base opacity-80 mt-1">AI-powered support for your wellbeing journey</p>
       </div>
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void sendMessage();
-        }}
-      >
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Type your message..."
-          className="flex-1 px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700"
-        />
-        <button
-          type="submit"
-          disabled={!canSend}
-          className="px-4 py-2 rounded-md bg-foreground text-background disabled:opacity-60"
-        >
-          {loading ? 'Sending…' : 'Send'}
-        </button>
-      </form>
-    </div>
+      <div className="flex-1 flex flex-col gap-4 min-h-0">
+        <div className="flex-1 bg-slate-100 dark:bg-slate-800 rounded-lg p-6 overflow-y-auto">
+          {messages.length === 0 && (
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">💬</div>
+              <p className="text-lg opacity-70">Welcome to your AI wellbeing assistant</p>
+              <p className="text-sm opacity-50 mt-2">Share how you're feeling or ask for support</p>
+            </div>
+          )}
+          <div className="space-y-4">
+            {messages.map((m, i) => (
+              <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div
+                  className={`max-w-[70%] px-4 py-3 rounded-lg text-sm ${m.role === 'user'
+                    ? 'bg-blue-500 text-white rounded-br-none'
+                    : 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 rounded-bl-none border border-slate-200 dark:border-slate-600'
+                  }`}
+                >
+                  <div className="whitespace-pre-wrap leading-relaxed">{m.content}</div>
+                </div>
+              </div>
+            ))}
+            {loading && (
+              <div className="flex justify-start">
+                <div className="bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 px-4 py-3 rounded-lg rounded-bl-none border border-slate-200 dark:border-slate-600 max-w-[70%]">
+                  <div className="flex items-center gap-2">
+                    <div className="flex gap-1">
+                      <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce"></div>
+                      <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+                      <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                    </div>
+                    <span className="text-xs opacity-70">AI is thinking...</span>
+                  </div>
+                </div>
+              </div>
+            )}
+            <div ref={scrollRef} />
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-4">
+          <form
+            className="flex gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void sendMessage();
+            }}
+          >
+            <div className="flex-1">
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Share how you're feeling or ask for support..."
+                className="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                disabled={loading}
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={!canSend}
+              className="px-6 py-3 rounded-lg bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300 disabled:cursor-not-allowed text-white font-medium transition-colors"
+            >
+              {loading ? 'Sending...' : 'Send'}
+            </button>
+          </form>
+        </div>
+      </div>
+      <div className="text-sm opacity-70">
+        Conversations are not stored. If you refresh, messages will be lost.
+      </div>
+    </main>
   );
 }
 
-
+type ChatMessage = { role: 'user' | 'assistant'; content: string };

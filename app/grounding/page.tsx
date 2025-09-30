@@ -1,9 +1,21 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import { Authenticated } from 'convex/react';
+import Sidebar from '../../components/Sidebar';
 
 export default function GroundingPage() {
+  return (
+    <Authenticated>
+      <div className="flex h-screen">
+        <Sidebar />
+        <GroundingContent />
+      </div>
+    </Authenticated>
+  );
+}
+
+function GroundingContent() {
   const [activeExercise, setActiveExercise] = useState<number | null>(null);
 
   const exercises = [
@@ -49,7 +61,7 @@ export default function GroundingPage() {
   ];
 
   return (
-    <main className="p-8 flex flex-col gap-8 max-w-4xl mx-auto">
+    <main className="flex-1 p-4 md:p-8 flex flex-col gap-8 max-w-none lg:max-w-5xl xl:max-w-6xl mx-auto overflow-y-auto">
       <div className="text-center">
         <h1 className="text-3xl font-bold mb-2">🗻 Grounding Techniques</h1>
         <p className="text-lg opacity-80">
@@ -77,7 +89,7 @@ export default function GroundingPage() {
                 <h4 className="font-semibold mb-2">Instructions:</h4>
                 <ol className="list-decimal pl-6 space-y-1">
                   {exercise.instructions.map((instruction, index) => (
-                    <li key={index} className="text-sm">{instruction}</li>
+                    <li key={index} className="text-sm opacity-90">{instruction}</li>
                   ))}
                 </ol>
               </div>
@@ -108,15 +120,6 @@ export default function GroundingPage() {
             </ul>
           </div>
         </div>
-      </div>
-
-      <div className="text-center">
-        <Link
-          href="/journal"
-          className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-md inline-block transition-colors"
-        >
-          Log How This Helped
-        </Link>
       </div>
     </main>
   );
