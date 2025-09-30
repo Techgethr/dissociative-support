@@ -30,12 +30,13 @@ export default function Sidebar() {
         <NavLink href="/home" label="Home" />
         <NavLink href="/numbers" label="Numbers" />
         <NavLink href="/journal" label="Journal" />
+        <NavLink href="/chat" label="Chat" />
       </nav>
       <div className="mt-auto flex flex-col gap-2">
         <ThemeToggle />
         {user && <div className="text-xs opacity-80 break-all">{user.email}</div>}
         {user && (
-          <button onClick={signOut} className="text-xs px-3 py-2 rounded-md bg-red-500 text-white hover:bg-red-600">
+          <button onClick={() => { void signOut(); }} className="text-xs px-3 py-2 rounded-md bg-red-500 text-white hover:bg-red-600">
             Sign out
           </button>
         )}
