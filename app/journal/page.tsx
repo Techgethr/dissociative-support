@@ -5,6 +5,7 @@ import { api } from '../../convex/_generated/api';
 import React, { useState } from 'react';
 import { Authenticated } from 'convex/react';
 import Sidebar from '../../components/Sidebar';
+import type { Id } from '../../convex/_generated/dataModel';
 
 export default function JournalPage() {
   return (
@@ -61,7 +62,7 @@ function JournalContent() {
                   <p className="text-sm opacity-50 mt-2">Start by writing your first entry in the form!</p>
                 </div>
               ) : (
-                entries.map((e: { id: any; mood: number; note: string; createdAt: number }) => (
+                entries.map((e: { id: Id<'journals'>; mood: number; note: string; createdAt: number }) => (
                   <div key={String(e.id)} className="bg-slate-100 dark:bg-slate-800 rounded-lg p-6 hover:shadow-lg transition-all duration-200 hover:scale-[1.01] border border-slate-200 dark:border-slate-700 group">
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-3">

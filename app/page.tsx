@@ -1,11 +1,11 @@
 'use client';
 
 import { Authenticated, Unauthenticated } from 'convex/react';
-import React from 'react';
 import { useQuery } from 'convex/react';
 import { api } from '../convex/_generated/api';
 import Link from 'next/link';
 import Sidebar from '../components/Sidebar';
+import type { Id } from '../convex/_generated/dataModel';
 
 export default function Landing() {
   return (
@@ -30,13 +30,13 @@ function AuthenticatedDashboard() {
   const totalEntries = journalEntries?.length ?? 0;
   const weekAgo = new Date();
   weekAgo.setDate(weekAgo.getDate() - 7);
-  const thisWeekEntries = journalEntries?.filter((entry: { createdAt: number; mood: number; note: string; id: any }) => {
+  const thisWeekEntries = journalEntries?.filter((entry: { createdAt: number; mood: number; note: string; id: Id<'journals'> }) => {
     const entryDate = new Date(entry.createdAt);
     return entryDate >= weekAgo;
   }).length ?? 0;
 
   const avgMood = journalEntries && journalEntries.length > 0
-    ? Math.round(journalEntries.reduce((sum: number, entry: { createdAt: number; mood: number; note: string; id: any }) => sum + entry.mood, 0) / journalEntries.length)
+    ? Math.round(journalEntries.reduce((sum: number, entry: { createdAt: number; mood: number; note: string; id: Id<'journals'> }) => sum + entry.mood, 0) / journalEntries.length)
     : 0;
 
   return (

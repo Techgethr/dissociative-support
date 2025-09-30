@@ -43,7 +43,7 @@ function ContactsContent() {
               ) : contacts.length === 0 ? (
                 <span className="text-sm">No contacts yet.</span>
               ) : (
-                contacts.map((c: { id: any; name: string; email: string; createdAt: number }) => (
+                contacts.map((c: { id: Id<'contacts'>; name: string; email: string; createdAt: number }) => (
                   <EditableContact
                     key={String(c.id)}
                     id={c.id}
