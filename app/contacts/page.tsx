@@ -43,7 +43,7 @@ function ContactsContent() {
               ) : contacts.length === 0 ? (
                 <span className="text-sm">No contacts yet.</span>
               ) : (
-                contacts.map((c: any) => (
+                contacts.map((c: { id: any; name: string; email: string; createdAt: number }) => (
                   <EditableContact
                     key={String(c.id)}
                     id={c.id}
@@ -84,7 +84,7 @@ function ContactForm({ onSubmit }: { onSubmit: (name: string, email: string) => 
           await onSubmit(n, m);
           setName('');
           setEmail('');
-        } catch (err) {
+        } catch {
           setError('Failed to add contact. Please try again.');
         } finally {
           setSubmitting(false);

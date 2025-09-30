@@ -57,7 +57,7 @@ function ChatContent() {
           return copy;
         });
       }
-    } catch (e) {
+    } catch {
       setMessages((prev) => [
         ...prev,
         { role: 'assistant', content: 'Sorry, something went wrong. Please try again.' },
@@ -80,7 +80,7 @@ function ChatContent() {
             <div className="text-center py-12">
               <div className="text-6xl mb-4">💬</div>
               <p className="text-lg opacity-70">Welcome to your AI wellbeing assistant</p>
-              <p className="text-sm opacity-50 mt-2">Share how you're feeling or ask for support</p>
+              <p className="text-sm opacity-50 mt-2">Share how you&apos;re feeling or ask for support</p>
             </div>
           )}
           <div className="space-y-4">

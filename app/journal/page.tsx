@@ -61,7 +61,7 @@ function JournalContent() {
                   <p className="text-sm opacity-50 mt-2">Start by writing your first entry in the form!</p>
                 </div>
               ) : (
-                entries.map((e: any) => (
+                entries.map((e: { id: any; mood: number; note: string; createdAt: number }) => (
                   <div key={String(e.id)} className="bg-slate-100 dark:bg-slate-800 rounded-lg p-6 hover:shadow-lg transition-all duration-200 hover:scale-[1.01] border border-slate-200 dark:border-slate-700 group">
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-3">
@@ -111,7 +111,7 @@ function JournalForm({ onSubmit }: { onSubmit: (mood: number, note: string) => P
           await onSubmit(m, note.trim());
           setNote('');
           setMood(5);
-        } catch (err) {
+        } catch {
           setError('Failed to save entry. Please try again.');
         } finally {
           setSubmitting(false);

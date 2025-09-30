@@ -4,7 +4,7 @@ import { Resend } from 'resend';
 import { ConvexHttpClient } from 'convex/browser';
 import { api } from '../../../convex/_generated/api';
 
-export async function POST(req: NextRequest) {
+export async function POST() {
   const { user, accessToken } = await withAuth();
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
       sent += 1;
     }
     return NextResponse.json({ sent });
-  } catch (e) {
+  } catch {
     return NextResponse.json({ error: 'Failed to notify' }, { status: 500 });
   }
 }

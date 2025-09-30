@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
         'Cache-Control': 'no-cache',
       },
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Request failed' }, { status: 400 });
   }
 }

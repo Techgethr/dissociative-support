@@ -25,19 +25,18 @@ export default function Landing() {
 
 function AuthenticatedDashboard() {
   const journalEntries = useQuery(api.myFunctions.listJournalEntries, { count: 1000 });
-  const contacts = useQuery(api.myFunctions.listContacts, {});
 
   // Calcular métricas básicas
   const totalEntries = journalEntries?.length ?? 0;
   const weekAgo = new Date();
   weekAgo.setDate(weekAgo.getDate() - 7);
-  const thisWeekEntries = journalEntries?.filter((entry: any) => {
+  const thisWeekEntries = journalEntries?.filter((entry: { createdAt: number; mood: number; note: string; id: any }) => {
     const entryDate = new Date(entry.createdAt);
     return entryDate >= weekAgo;
   }).length ?? 0;
 
   const avgMood = journalEntries && journalEntries.length > 0
-    ? Math.round(journalEntries.reduce((sum: number, entry: any) => sum + entry.mood, 0) / journalEntries.length)
+    ? Math.round(journalEntries.reduce((sum: number, entry: { createdAt: number; mood: number; note: string; id: any }) => sum + entry.mood, 0) / journalEntries.length)
     : 0;
 
   return (

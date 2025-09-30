@@ -113,7 +113,7 @@ function GroundingContent() {
           <div>
             <h3 className="font-semibold mb-2">Practice Regularly</h3>
             <ul className="list-disc pl-6 space-y-1 text-sm opacity-80">
-              <li>Practice when you\'re feeling calm too</li>
+              <li>Practice when you&apos;re feeling calm too</li>
               <li>Keep a grounding object nearby</li>
               <li>Combine techniques as needed</li>
               <li>Be patient with yourself</li>
