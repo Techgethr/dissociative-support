@@ -5,7 +5,7 @@ import { api } from '../../convex/_generated/api';
 import React, { useState } from 'react';
 
 export default function JournalPage() {
-  const entries = useQuery(api.myFunctions.listJournalEntries, { count: 50 }) ?? [];
+  const entries = useQuery(api.myFunctions.listJournalEntries, { count: 50 });
   const addJournal = useMutation(api.myFunctions.addJournalEntry);
 
   return (
@@ -17,7 +17,9 @@ export default function JournalPage() {
         }}
       />
       <div className="flex flex-col gap-3">
-        {entries.length === 0 ? (
+        {entries === undefined ? (
+          <span className="text-sm opacity-70">Loading entries...</span>
+        ) : entries.length === 0 ? (
           <span className="text-sm">No entries yet.</span>
         ) : (
           entries.map((e: any) => (

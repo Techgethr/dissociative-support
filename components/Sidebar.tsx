@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@workos-inc/authkit-nextjs/components';
+import ThemeToggle from './ThemeToggle';
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -26,11 +27,12 @@ export default function Sidebar() {
     <aside className="w-60 shrink-0 h-screen sticky top-0 border-r border-slate-200 dark:border-slate-800 p-4 flex flex-col gap-4 bg-background">
       <div className="text-lg font-bold">Dissociative Support</div>
       <nav className="flex flex-col gap-1">
-        <NavLink href="/" label="Home" />
+        <NavLink href="/home" label="Home" />
         <NavLink href="/numbers" label="Numbers" />
         <NavLink href="/journal" label="Journal" />
       </nav>
       <div className="mt-auto flex flex-col gap-2">
+        <ThemeToggle />
         {user && <div className="text-xs opacity-80 break-all">{user.email}</div>}
         {user && (
           <button onClick={signOut} className="text-xs px-3 py-2 rounded-md bg-red-500 text-white hover:bg-red-600">

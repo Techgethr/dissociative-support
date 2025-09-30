@@ -25,7 +25,13 @@ export default function NumbersPage() {
         <span className="text-sm opacity-80">Welcome {viewer ?? 'Anonymous'}</span>
       </div>
       <div className="bg-slate-200 dark:bg-slate-800 rounded p-4">
-        <div>Numbers: {numbers.length === 0 ? 'Click the button!' : numbers.join(', ')}</div>
+        {data === undefined ? (
+          <div className="text-sm opacity-70">Loading numbers...</div>
+        ) : numbers.length === 0 ? (
+          <div>Click the button!</div>
+        ) : (
+          <div>Numbers: {numbers.join(', ')}</div>
+        )}
       </div>
     </main>
   );

@@ -1,109 +1,23 @@
 'use client';
 
-import { Authenticated, Unauthenticated, useMutation, useQuery } from 'convex/react';
-import React, { useState } from 'react';
-import { api } from '../convex/_generated/api';
-import Link from 'next/link';
-import { useAuth } from '@workos-inc/authkit-nextjs/components';
-import type { User } from '@workos-inc/node';
+import { Authenticated, Unauthenticated } from 'convex/react';
+import React from 'react';
 
-export default function Home() {
-  const { user, signOut } = useAuth();
-
+export default function Landing() {
   return (
     <>
       <main className="p-8 flex flex-col gap-8">
-        <h1 className="text-4xl font-bold">Welcome</h1>
+        <h1 className="text-4xl font-bold">Welcome to Dissociative Support</h1>
         <Authenticated>
-          <div className="flex flex-col gap-4">
-            <p>Choose a section in the sidebar to get started.</p>
-            <div className="flex gap-3">
-              <a href="/journal" className="underline hover:no-underline">Go to Journal</a>
-              <a href="/numbers" className="underline hover:no-underline">Go to Numbers</a>
-            </div>
-          </div>
+          <RedirectToHome />
         </Authenticated>
         <Unauthenticated>
-          <SignInForm />
+          <LandingContent />
         </Unauthenticated>
       </main>
     </>
   );
 }
-
-function SignInForm() {
-  return (
-    <div className="flex flex-col gap-8 w-96 mx-auto">
-      <p>Log in to see the numbers</p>
-      <a href="/sign-in">
-        <button className="bg-foreground text-background px-4 py-2 rounded-md">Sign in</button>
-      </a>
-      <a href="/sign-up">
-        <button className="bg-foreground text-background px-4 py-2 rounded-md">Sign up</button>
-      </a>
-    </div>
-  );
-}
-
-function JournalForm({ onSubmit }: { onSubmit: (mood: number, note: string) => Promise<void> }) {
-  const [mood, setMood] = useState<number>(5);
-  const [note, setNote] = useState<string>('');
-  const [submitting, setSubmitting] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-
-  return (
-    <form
-      className="flex flex-col gap-2"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setError(null);
-        const m = Math.max(1, Math.min(10, Math.round(mood)));
-        if (!note.trim()) {
-          setError('Please enter how you feel.');
-          return;
-        }
-        setSubmitting(true);
-        try {
-          await onSubmit(m, note.trim());
-          setNote('');
-          setMood(5);
-        } catch (err) {
-          setError('Failed to save entry. Please try again.');
-        } finally {
-          setSubmitting(false);
-        }
-      }}
-    >
-      <label className="text-sm font-medium">Mood (1-10)</label>
-      <input
-        type="number"
-        min={1}
-        max={10}
-        value={mood}
-        onChange={(e) => setMood(Number(e.target.value))}
-        className="px-2 py-1 rounded border border-slate-300 bg-white text-black"
-      />
-      <label className="text-sm font-medium">How do you feel?</label>
-      <textarea
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-        rows={3}
-        className="px-2 py-1 rounded border border-slate-300 bg-white text-black"
-        placeholder="Write anything you'd like to share..."
-      />
-      {error && <div className="text-red-600 text-sm">{error}</div>}
-      <button
-        type="submit"
-        disabled={submitting}
-        className="bg-foreground text-background text-sm px-3 py-2 rounded-md self-start disabled:opacity-60"
-      >
-        {submitting ? 'Saving...' : 'Save entry'}
-      </button>
-    </form>
-  );
-}
-
-// Removed inline feature content; moved to dedicated pages
 
 function ResourceCard({ title, description, href }: { title: string; description: string; href: string }) {
   return (
@@ -116,13 +30,38 @@ function ResourceCard({ title, description, href }: { title: string; description
   );
 }
 
-function UserMenu({ user, onSignOut }: { user: User; onSignOut: () => void }) {
+function RedirectToHome() {
+  if (typeof window !== 'undefined') {
+    window.location.replace('/home');
+  }
+  return <div className="text-sm opacity-70">Redirecting...</div>;
+}
+
+function LandingContent() {
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-sm">{user.email}</span>
-      <button onClick={onSignOut} className="bg-red-500 text-white px-3 py-1 rounded-md text-sm hover:bg-red-600">
-        Sign out
-      </button>
+    <div className="flex flex-col gap-6 max-w-2xl">
+      <p className="text-lg">A supportive space for people with dissociative disorders.</p>
+      <ul className="list-disc pl-6 text-sm">
+        <li>Private daily journal to track mood and feelings.</li>
+        <li>Simple tools to reflect and monitor your wellbeing over time.</li>
+        <li>Secure authentication powered by WorkOS.</li>
+      </ul>
+      <div className="flex gap-3">
+        <a href="/sign-in" className="bg-foreground text-background px-4 py-2 rounded-md">Sign in</a>
+        <a href="/sign-up" className="px-4 py-2 rounded-md border border-slate-300 dark:border-slate-700">Sign up</a>
+      </div>
+      <div className="flex gap-2">
+        <ResourceCard
+          title="Convex docs"
+          description="Read comprehensive documentation for all Convex features."
+          href="https://docs.convex.dev/home"
+        />
+        <ResourceCard
+          title="Community"
+          description="Join the community to ask questions and share."
+          href="https://www.convex.dev/community"
+        />
+      </div>
     </div>
   );
 }
