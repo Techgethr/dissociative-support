@@ -19,6 +19,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const convex = new ConvexHttpClient(convexUrl);
+    const firstName = user.firstName;
     if (accessToken) {
       convex.setAuth(accessToken);
     }
@@ -29,8 +30,8 @@ export async function POST(req: NextRequest) {
     }
 
     const resend = new Resend(resendApiKey);
-    const subject = 'Support needed';
-    const text = `Your contact just signed in and may need support. This is an automated notification.`;
+    const subject = 'Dissociative Support app - Support needed';
+    const text = `Your contact/friend/family member ${firstName}, is experiencing a dissociative phase and has contacted you to notify them when they log in to the Dissociative Support app, so you can help them.`;
 
     let sent = 0;
     for (const c of contacts as Array<{ email: string }>) {
